@@ -89,6 +89,102 @@
       margin-right: 10px;
     }
 
+    .checklist > li + li {
+      margin-top: 1.5em;
+    }
+
+    .wan-checker {
+      max-width: 38rem;
+      margin: 1em 0;
+      border: 1px solid #bbb;
+      border-radius: 8px;
+      padding: 16px;
+      font-size: 0.95em;
+    }
+
+    .wan-checker label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .wan-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .wan-controls input, .wan-controls button {
+      font: inherit;
+      border-radius: 5px;
+      padding: 10px 12px;
+      min-height: 44px;
+      box-sizing: border-box;
+    }
+
+    .wan-controls input {
+      flex: 1 1 13rem;
+      min-width: 0;
+      max-width: 100%;
+      border: 1px solid #777;
+      background: transparent;
+      color: inherit;
+    }
+
+    .wan-controls button {
+      border: 1px solid #0056b3;
+      background: #0056b3;
+      color: #fff;
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+
+    .wan-controls input:focus-visible, .wan-controls button:focus-visible,
+    .checklist summary:focus-visible {
+      outline: 2px solid #0056b3;
+      outline-offset: 3px;
+    }
+
+    .wan-checker p, .checklist details p, .checklist details li {
+      font-size: 1em;
+    }
+
+    .wan-checker .wan-help {
+      font-size: 0.85em;
+      margin: 8px 0 0;
+    }
+
+    .wan-result:not(:empty) {
+      border-top: 1px solid #bbb;
+      padding-top: 12px;
+      margin-top: 12px;
+      line-height: 1.5;
+    }
+
+    .wan-result strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .wan-result.match strong { color: #176b36; }
+    .wan-result.warning strong { color: #8a5000; }
+
+    .checklist details {
+      margin: 0.75em 0;
+    }
+
+    .checklist summary {
+      cursor: pointer;
+      color: #0056b3;
+      font-weight: bold;
+    }
+
+    .checklist details ul {
+      padding-left: 1.5em;
+    }
+
+    .status.orange { color: #8a5000; }
+
     @media (prefers-color-scheme: dark) {
       body {
         background-color: #121212;
@@ -99,9 +195,17 @@
         color: #80cbc4;
       }
 
-      .step-title {
+      h1, .step-title {
         color: #f5f5f5;
       }
+
+      a, .checklist summary { color: #9ecbff; }
+      .note { color: #bbb; }
+      .status.orange, .wan-result.warning strong { color: #ffd080; }
+      .wan-result.match strong { color: #8ee5a9; }
+      .wan-controls button { background: #245d9d; border-color: #9ecbff; }
+      .wan-controls input:focus-visible, .wan-controls button:focus-visible,
+      .checklist summary:focus-visible { outline-color: #9ecbff; }
     }
   </style>
 
@@ -119,7 +223,10 @@
 <body>
   <h1>Can You Host a VPN on Your Network?</h1>
   <p id="checking" class="loading">Checking your connection...</p>
-  <div class="result" id="result"></div>
+  <div class="result" id="result" hidden>
+    <div class="status" id="ip-status" role="status"></div>
+    <div class="ip">IPv4: <span id="ipv4-result">Checking…</span><br>IPv6: <span id="ipv6-result">Checking…</span></div>
+  </div>
   <div class="note" id="note"></div>
   <div class="vpn-info">
     <p>For info on setting up your own VPN, check out <a href="https://thewirednomad.com/vpn" target="_blank">this</a> page.</p>
@@ -127,50 +234,64 @@
   <br>
   <h2>VPN Hosting Checklist</h2>
   <ol class="checklist">
-    <li><strong class="step-title">Step 1: Check if you're behind CGNAT (if yes, <a href="https://thewirednomad.com/tailscale">host a Tailscale exit node</a>)</strong>
+    <li><strong class="step-title">Step 1: Check if you're behind CGNAT</strong>
       <ul>
-        <li>Compare the IP shown on this page with the <strong>WAN</strong> IP in your main router's admin page (NOT the GL.iNet router admin page). If they are
-          different, you are behind CGNAT.</li>
+        <li>Connect to the home network where you plan to host your VPN server. Disable any active VPN or proxy, including a VPN running on your router.</li>
+        <li>Find the <strong>WAN/Internet IPv4 address</strong> in your internet-facing router's admin page (not the LAN IP or an address on a VPN interface). Compare it with the public IPv4 address shown above using the checker below.</li>
       </ul>
-      <p>
-        <p>To access your router's admin page, enter your default gateway IP address into a web browser.</p>
-        <p>To find your default gateway (router) IP address:</p>
-        <br>
+
+      <div class="wan-checker">
+        <form id="wan-form" novalidate>
+          <label for="wan-ip">Your router's WAN IPv4 address</label>
+          <div class="wan-controls">
+            <input type="text" id="wan-ip" placeholder="e.g. 100.85.24.12" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="wan-help">
+            <button type="submit" id="wan-submit" disabled>Check WAN IP</button>
+          </div>
+          <p class="wan-help" id="wan-help">The checker compares this address in your browser; it does not send your entered WAN IP to a server.</p>
+        </form>
+        <div id="wan-result" class="wan-result" role="status" aria-live="polite" aria-atomic="true"></div>
+        <noscript><p>Enable JavaScript to use the checker, or use the manual comparison below with a public IPv4 address obtained separately.</p></noscript>
+      </div>
+
+      <details>
+        <summary>How do I find my router's WAN IP?</summary>
+        <p>Open your router's admin page by entering its default gateway IP address into a web browser. If you have multiple routers, check the one connected to your ISP. If needed, repeat the process on the upstream router.</p>
         <strong>Windows:</strong>
         <ul>
-          <li>Type "control panel" into the Windows search box and hit Enter.</li>
-          <li>Select Network, then Internet, and click on Network and Sharing Center.</li>
-          <li>Click on Ethernet, then Details. Finally, find the router's IP address listed next to the IPv4 Default Gateway.</li>
-          <li>Copy-paste this IP into your web browser to access the router's admin page, then locate the WAN/Internet IP (NOT the LAN IP)</li>
+          <li>Open Command Prompt and run <code>ipconfig</code>.</li>
+          <li>Find the IPv4 Default Gateway under your active Wi-Fi or Ethernet adapter.</li>
+          <li>Open that address in a browser, sign in and find the WAN/Internet IPv4 address.</li>
         </ul>
-        <br>
-        <strong>MacOS:</strong>
+        <strong>macOS:</strong>
         <ul>
-          <li>Click the Apple icon and select System Settings.</li>
-          <li>Select Network, then choose WiFi.</li>
-          <li>Select your network connection and click Details.</li>
-          <li>Click the TCP/IP tab to find your gateway IP address listed next to Router.</li>
-          <li>Copy-paste this IP into your web browser to access the router's admin page, then locate the WAN/Internet IP (NOT the LAN IP)</li>
+          <li>Open System Settings &gt; Network.</li>
+          <li>Select your active Wi-Fi or Ethernet connection, then Details &gt; TCP/IP.</li>
+          <li>Open the address listed next to Router in a browser, sign in and find the WAN/Internet IPv4 address.</li>
         </ul>
-        <p><strong>Xfinity and Verizon 5G Home Internet do not use CGNAT.</strong></p>
-        <p>If you have a Netgear Router:</p>
+        <p>For a Netgear router, you can also try <strong>www.routerlogin.net</strong> while connected to its network.</p>
+      </details>
+
+      <details>
+        <summary>How do I interpret the IP addresses manually?</summary>
         <ul>
-          <li>Try typing <strong>www.routerlogin.net</strong> into your web browser to access the router's admin page.</li>
+          <li><strong>Public IPv4 addresses match:</strong> You likely have a public IPv4 on your router. Continue to Step 2; inbound access still needs testing.</li>
+          <li><strong>100.64.0.0–100.127.255.255:</strong> Likely CGNAT when this is your ISP-facing WAN address.</li>
+          <li><strong>10.x.x.x, 172.16.x.x–172.31.x.x or 192.168.x.x:</strong> Your WAN uses a private address. Check for another router upstream; the NAT may be local or at your ISP.</li>
+          <li><strong>192.0.0.0–192.0.0.7:</strong> May indicate an IPv6 transition service such as DS-Lite or 464XLAT, rather than a public IPv4 on your router.</li>
+          <li><strong>Other mismatches:</strong> Check for an active VPN/proxy, another router or ISP-level NAT. A mismatch alone does not prove CGNAT.</li>
         </ul>
-      </p>
-          <p>
-            <em>CGNAT (Carrier-Grade NAT) is used by ISPs to share a single public IP among multiple users. If you're behind CGNAT, your VPN server will not work properly because it cannot receive inbound traffic.</em>
-          </p>
+      </details>
+
+      <p>CGNAT (Carrier-Grade NAT) allows an ISP to share a public IPv4 address among customers. It usually prevents unsolicited inbound IPv4 connections, even if you forward a port on your own router. If you're behind CGNAT, ask your ISP whether they can provide a public IPv4 address or <a href="https://thewirednomad.com/tailscale">host a Tailscale exit node</a> instead. Relayed Tailscale connections may be slower than direct connections.</p>
     </li>
-    <br>
     <li><strong class="step-title">Step 2: Do I need to port forward on my home router?</strong>
       <ul>
-        <li>If using a GL.iNet VPN server router plugged into an existing router: <strong>Yes</strong> (Instructions here: <a href="https://portforward.com/router.htm">https://portforward.com/router.htm</a>)</li>
+        <li>If using a GL.iNet VPN server router plugged into an existing router: <strong>Yes</strong> (Instructions: <a href="https://portforward.com/router.htm">Port forwarding guides</a>). Reserve the VPN router's local IP address on the upstream router and forward your configured VPN port (UDP for WireGuard).</li>
         <li>If using a GL.iNet VPN server router plugged into an existing modem (non-router) or into a router configured in
-          bridge/passthrough mode: <strong>No</strong></li>
+          bridge/passthrough mode: <strong>No upstream port forwarding is needed</strong>, assuming the VPN router receives the public IPv4 directly.</li>
+        <li>If you have multiple layers of NAT that you control, forward the port through each router or use bridge/passthrough mode where appropriate.</li>
       </ul>
     </li>
-    <br>
     <li><strong class="step-title">Step 3: Is your internet connection stable and fast enough for VPN traffic?</strong>
       <ul>
         <li>A minimum upload speed of <strong>20 Mbps</strong> is recommended for hosting a VPN server.</li>
@@ -178,6 +299,7 @@
       </ul>
     </li>
   </ol>
+  <p><strong>Before you travel:</strong> Test your VPN connection from a different network, such as your phone's cellular hotspot (not your home Wi-Fi), to confirm that you can connect remotely.</p>
 
   <script>
     const REQUEST_TIMEOUT_MS = 5000;
@@ -207,6 +329,68 @@
         return number >= 0 && number <= 255 && String(number) === part;
       });
     }
+
+    function classifyWanAddress(wan, publicIPv4, lookupPending = false) {
+      if (!isIPv4(wan)) return "invalid";
+      const [a,b,c,d] = wan.split(".").map(Number);
+      if (a === 100 && b >= 64 && b <= 127) return "shared";
+      if (a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168)) return "private";
+      if (a === 192 && b === 0 && c === 0 && d <= 7) return "transition";
+      if (a === 0 || a === 127 || a >= 224 ||
+          (a === 169 && b === 254) ||
+          (a === 192 && b === 0 && c === 0 && d !== 9 && d !== 10) ||
+          (a === 192 && b === 0 && c === 2) ||
+          (a === 192 && b === 88 && c === 99) ||
+          (a === 198 && (b === 18 || b === 19 || (b === 51 && c === 100))) ||
+          (a === 203 && b === 0 && c === 113)) return "special";
+      if (lookupPending) return "pending";
+      if (!publicIPv4 || !isIPv4(publicIPv4)) return "unavailable";
+      return wan === publicIPv4 ? "match" : "mismatch";
+    }
+
+    const wanMessages = {
+      invalid: ["Enter a valid IPv4 address", "Use the WAN/Internet IPv4 address in dotted-decimal format (four numbers from 0 to 255).", "warning"],
+      shared: ["Likely CGNAT", "This is a shared IPv4 address. If your ISP assigned it to your internet-facing router, conventional inbound IPv4 port forwarding will usually not work. Ask your ISP for a public IPv4 address or consider a Tailscale exit node.", "warning"],
+      private: ["Private WAN IPv4 — check upstream NAT", "Another NAT layer is likely in front of this router. If you control the upstream router, check its WAN address; you may be able to use bridge mode or forward ports through both routers. If the private address comes from your ISP, ask about a public IPv4 or use Tailscale.", "warning"],
+      transition: ["Possible IPv6 transition service", "This range is used by technologies such as DS-Lite and 464XLAT. Your router does not have a public IPv4 in this range. Ask your ISP about inbound IPv4 access or consider Tailscale.", "warning"],
+      special: ["Special-use IPv4 address", "This is not an ordinary public WAN IPv4 address. Verify that you entered the correct address from your internet-facing router.", "warning"],
+      pending: ["Checking your public IPv4…", "Your result will update when the public IPv4 lookup finishes.", ""],
+      unavailable: ["Public IPv4 comparison unavailable", "The WAN address is not in a recognized shared, private or non-public special-use range, but the public IPv4 lookup failed. Obtain your public IPv4 separately or ask your ISP; we cannot confirm CGNAT status.", "warning"],
+      match: ["Public IPv4 addresses match", "Your router likely has a public IPv4 address. Continue to Step 2 to check port forwarding. A match does not guarantee inbound access; test from another network.", "match"],
+      mismatch: ["IPv4 addresses do not match", "A VPN, proxy, another router or ISP-level NAT may explain the difference. Check the WAN IPv4 on your internet-facing router with VPNs disabled. A mismatch alone does not confirm CGNAT.", "warning"]
+    };
+    let detectedPublicIPv4 = null;
+    let publicIPv4Pending = true;
+    let wanCheckRequested = false;
+
+    const wanForm = document.getElementById("wan-form");
+    const wanInput = document.getElementById("wan-ip");
+    const wanResult = document.getElementById("wan-result");
+    function renderWanResult() {
+      if (!wanCheckRequested) return;
+      const outcome = classifyWanAddress(wanInput.value.trim(), detectedPublicIPv4, publicIPv4Pending);
+      const [title, description, style] = wanMessages[outcome];
+      const heading = document.createElement("strong");
+      heading.textContent = title;
+      const message = document.createElement("span");
+      message.textContent = description;
+      wanResult.className = "wan-result" + (style ? " " + style : "");
+      wanResult.replaceChildren(heading, message);
+      wanInput.setAttribute("aria-invalid", String(outcome === "invalid"));
+    }
+
+    wanForm.addEventListener("submit", event => {
+      event.preventDefault();
+      wanCheckRequested = true;
+      renderWanResult();
+    });
+    wanInput.addEventListener("input", () => {
+      wanCheckRequested = false;
+      wanInput.removeAttribute("aria-invalid");
+      wanResult.className = "wan-result";
+      wanResult.replaceChildren();
+    });
+    document.getElementById("wan-submit").disabled = false;
 
     function isIPv6(value) {
       return value.includes(":") && /^[0-9a-f:]+$/i.test(value);
@@ -272,10 +456,16 @@
       } finally {
         clearTimeout(timeout);
       }
-      return false; // Default to not cellular if uncertain
+      return null; // Unknown; an ASN is only a network-type hint.
     }
 
     async function checkPublicIP() {
+      const statusElement = document.getElementById("ip-status");
+      const noteElement = document.getElementById("note");
+      const resultElement = document.getElementById("result");
+      const ipv4Element = document.getElementById("ipv4-result");
+      const ipv6Element = document.getElementById("ipv6-result");
+
       try {
         const ipv4Promise = firstValidAddress([
           "https://api.ipify.org",
@@ -287,56 +477,43 @@
           "https://v6.ident.me",
           "https://ipv6.icanhazip.com"
         ], isIPv6, "IPv6");
-        // IPv4 is the primary result. Do not delay it while IPv6-only
-        // endpoints time out on networks without IPv6 connectivity.
-        const publicIPv4 = await ipv4Promise;
-        let publicIPv6 = null;
 
-        const resultElement = document.getElementById('result');
-        const noteElement = document.getElementById('note');
-        let statusMessage = "";
-        let statusClass = "";
-        const ipMessage = `IPv4: ${publicIPv4 || "Not available"}<br>IPv6: <span id="ipv6-result">Checking…</span>`;
+        // Keep IPv4, IPv6 and the optional network-type hint independent.
+        ipv6Promise.then(address => {
+          ipv6Element.textContent = address || "Not available";
+        });
 
-        if (publicIPv4) {
-          statusMessage = "<span class='icon'>✔️</span>Use this IP address for Step 1 below to check if you're behind CGNAT";
-          statusClass = "green";
-          noteElement.textContent = "Checking the network type. Public-looking IPs may still have restrictions imposed by your ISP.";
+        detectedPublicIPv4 = await ipv4Promise;
+        publicIPv4Pending = false;
+        ipv4Element.textContent = detectedPublicIPv4 || "Not available";
+        document.getElementById("checking").hidden = true;
+        resultElement.hidden = false;
+        renderWanResult();
 
-          const checkingElement = document.getElementById('checking');
-          if (checkingElement) checkingElement.remove();
-          resultElement.innerHTML = `<div class="status ${statusClass}">${statusMessage}</div><div class="ip">${ipMessage}</div>`;
+        if (detectedPublicIPv4) {
+          statusElement.textContent = "Compare your public IPv4 address in Step 1 below.";
+          noteElement.textContent = "A public IPv4 address alone does not establish that inbound connections are allowed.";
 
-          // Classification is optional and must never prevent the IP from displaying.
-          const isCellular = await checkCellularIP(publicIPv4);
-          if (isCellular) {
-            statusMessage = "<span class='icon'>⚠️</span> Your IP address belongs to a cellular network. CGNAT is very likely. ";
-            statusClass = "orange";
-            noteElement.textContent = "Cellular networks typically block inbound traffic, making them unsuitable for hosting a WireGuard VPN server. Contact your carrier to confirm restrictions or inquire about dedicated static IP options.";
-          } else if (isCellular === false) {
-            noteElement.textContent = "Note: Public-looking IPs may still have restrictions by your ISP that block inbound connections.";
-          } else {
-            noteElement.textContent = "The IP address was found, but the network type could not be classified. Public-looking IPs may still have restrictions imposed by your ISP.";
+          // IPInfo classification is optional and is not evidence of CGNAT.
+          const isCellular = await checkCellularIP(detectedPublicIPv4);
+          if (isCellular === true) {
+            noteElement.textContent = "Your connection may be using a mobile or fixed wireless network. CGNAT is common on these networks, but the ISP and plan determine whether inbound connections are possible. Check your WAN IPv4 below.";
           }
         } else {
-          statusMessage = "<span class='icon'>⚠️</span>Unable to determine your public IPv4 address.";
-          statusClass = "orange";
-          noteElement.textContent = "All IP providers were unreachable. A browser privacy extension, DNS filter, firewall, or restricted network may be blocking them.";
+          statusElement.textContent = "Unable to determine your public IPv4 address.";
+          statusElement.className = "status orange";
+          noteElement.textContent = "IPv4 connectivity or access to the IP lookup providers may be unavailable. You can still check whether your router's WAN IPv4 is in a shared or private range.";
         }
-
-        const checkingElement = document.getElementById('checking');
-        if (checkingElement) checkingElement.remove();
-        resultElement.innerHTML = `<div class="status ${statusClass}">${statusMessage}</div>
-        <div class="ip">${ipMessage}</div>`;
-
-        ipv6Promise.then(address => {
-          publicIPv6 = address;
-          const ipv6Element = document.getElementById("ipv6-result");
-          if (ipv6Element) ipv6Element.textContent = publicIPv6 || "Not available";
-        });
       } catch (error) {
-        document.getElementById('result').textContent = 'Error: Unable to check your connection.';
-        console.error('Error checking IP:', error);
+        publicIPv4Pending = false;
+        document.getElementById("checking").hidden = true;
+        resultElement.hidden = false;
+        statusElement.textContent = "Unable to complete the connection check.";
+        statusElement.className = "status orange";
+        if (!detectedPublicIPv4) ipv4Element.textContent = "Not available";
+        if (ipv6Element.textContent === "Checking…") ipv6Element.textContent = "Not available";
+        renderWanResult();
+        console.error("Error checking IP:", error);
       }
     }
 
