@@ -8,102 +8,185 @@
   <link rel="icon" type="image/jpeg" href="favicon.jpg">
   <link rel="apple-touch-icon" href="favicon.jpg">
   <style>
+    :root {
+      color-scheme: light;
+      --page: #f4f6f9;
+      --panel: #ffffff;
+      --inset: #f5f7fa;
+      --text: #283548;
+      --heading: #142136;
+      --muted: #536174;
+      --border: #cbd5e1;
+      --link: #1858a8;
+      --button: #1858a8;
+      --button-text: #ffffff;
+      --green: #176b36;
+      --green-bg: #edf7ef;
+      --amber: #854600;
+      --amber-bg: #fff5e5;
+      --blue: #1858a8;
+      --blue-bg: #eef4fc;
+      --focus: #1858a8;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --page: #111827;
+        --panel: #1c2636;
+        --inset: #151e2b;
+        --text: #e0e7f0;
+        --heading: #f2f5fa;
+        --muted: #b3c0d2;
+        --border: #41516a;
+        --link: #9ccaff;
+        --button: #2864a8;
+        --button-text: #ffffff;
+        --green: #8ee5a9;
+        --green-bg: #1b342c;
+        --amber: #ffd080;
+        --amber-bg: #392e23;
+        --blue: #a7cdff;
+        --blue-bg: #20344c;
+        --focus: #a7cdff;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    html { background: var(--page); }
+
     body {
       font-family: Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--text);
+      background: var(--page);
       text-align: center;
-      padding: 20px;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 32px 24px 40px;
     }
+
+    h1, h2, .step-title { color: var(--heading); }
 
     h1 {
-      color: #333;
+      font-size: clamp(1.65rem, 4vw, 2.1rem);
+      line-height: 1.25;
+      margin: 0 0 20px;
     }
 
-    p {
-      font-size: 1.2em;
-      margin-top: 20px;
+    h2 {
+      font-size: 1.35rem;
+      line-height: 1.3;
+      text-align: left;
+      margin: 32px 0 14px;
+    }
+
+    p { margin: 12px 0; }
+
+    a {
+      color: var(--link);
+      text-underline-offset: 0.15em;
+    }
+
+    a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 3px;
     }
 
     .result {
-      font-size: 1.5em;
-      font-weight: bold;
-      margin-top: 30px;
-      line-height: 1.6;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin: 0 auto;
+      max-width: 680px;
     }
 
     .status {
-      font-size: 1.3em;
-      font-weight: bold;
-      margin-bottom: 20px;
-      color: #0056b3;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 10px;
     }
 
-    .status.red {
-      color: red;
+    .status.red, .status.orange { color: var(--amber); }
+    .status.green { color: var(--green); }
+
+    .ip {
+      font-weight: 600;
+      color: var(--heading);
+      overflow-wrap: anywhere;
     }
 
-    .status.green {
-      color: green;
+    #ipv4-result, #ipv6-result {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-weight: 500;
     }
 
-    .status.orange {
-      color: orange;
+    #ipv4-result { font-size: 1.2rem; }
+    #ipv6-result { font-size: 0.95rem; }
+
+    .note, .loading, .vpn-info {
+      color: var(--muted);
     }
 
     .note {
-      font-size: 1em;
-      color: #888;
-      margin-top: 20px;
+      font-size: 0.92rem;
+      max-width: 680px;
+      margin: 12px auto 0;
     }
 
-    ol {
-      text-align: left;
-      margin-top: 30px;
-      display: inline-block;
-      text-align: left;
-    }
+    .note:empty { display: none; }
+    .vpn-info { font-size: 0.95rem; }
 
     .checklist {
       list-style: none;
-      padding-left: 0;
+      padding: 0;
+      margin: 0;
+      text-align: left;
+      display: grid;
+      gap: 16px;
     }
 
-    li {
-      font-size: 1.1em;
+    .checklist > li {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--panel);
+      padding: 22px;
+      min-width: 0;
     }
 
     .step-title {
       display: block;
-      font-size: 1.45em;
-      line-height: 1.3;
-      margin-bottom: 0.65em;
-      color: #333;
+      font-size: 1.18rem;
+      line-height: 1.4;
+      margin-bottom: 12px;
     }
 
-    .loading {
-      font-size: 1.2em;
-      color: #555;
+    .checklist ul, .checklist ol {
+      margin: 10px 0;
+      padding-left: 1.4rem;
     }
 
-    .icon {
-      font-size: 2em;
-      margin-right: 10px;
+    .checklist ul li + li, .checklist ol li + li {
+      margin-top: 8px;
     }
 
-    .checklist > li + li {
-      margin-top: 1.5em;
-    }
+    .checklist > li > :last-child { margin-bottom: 0; }
 
     .wan-checker {
-      max-width: 38rem;
-      margin: 1em 0;
-      border: 1px solid #bbb;
+      background: var(--inset);
+      margin: 18px 0;
+      border: 1px solid var(--border);
       border-radius: 8px;
       padding: 16px;
-      font-size: 0.95em;
     }
 
     .wan-checker label {
       display: block;
+      color: var(--heading);
       font-weight: bold;
       margin-bottom: 8px;
     }
@@ -116,47 +199,44 @@
 
     .wan-controls input, .wan-controls button {
       font: inherit;
-      border-radius: 5px;
+      border-radius: 6px;
       padding: 10px 12px;
       min-height: 44px;
-      box-sizing: border-box;
     }
 
     .wan-controls input {
       flex: 1 1 13rem;
       min-width: 0;
       max-width: 100%;
-      border: 1px solid #777;
-      background: transparent;
-      color: inherit;
+      border: 1px solid var(--muted);
+      background: var(--panel);
+      color: var(--text);
     }
 
+    .wan-controls input::placeholder { color: var(--muted); opacity: 1; }
+
     .wan-controls button {
-      border: 1px solid #0056b3;
-      background: #0056b3;
-      color: #fff;
+      border: 1px solid var(--button);
+      background: var(--button);
+      color: var(--button-text);
+      font-weight: bold;
       cursor: pointer;
       flex: 0 0 auto;
     }
 
-    .wan-controls input:focus-visible, .wan-controls button:focus-visible,
-    .checklist summary:focus-visible {
-      outline: 2px solid #0056b3;
-      outline-offset: 3px;
-    }
-
-    .wan-checker p, .checklist details p, .checklist details li {
-      font-size: 1em;
-    }
+    .wan-controls button:disabled { opacity: 0.6; cursor: default; }
 
     .wan-checker .wan-help {
-      font-size: 0.85em;
+      font-size: 0.85rem;
+      color: var(--muted);
       margin: 8px 0 0;
     }
 
     .wan-result:not(:empty) {
-      border-top: 1px solid #bbb;
-      padding-top: 12px;
+      border-radius: 6px;
+      border-left: 4px solid var(--blue);
+      background: var(--blue-bg);
+      padding: 12px;
       margin-top: 12px;
       line-height: 1.5;
     }
@@ -164,48 +244,88 @@
     .wan-result strong {
       display: block;
       margin-bottom: 4px;
+      color: var(--blue);
     }
 
-    .wan-result.match strong { color: #176b36; }
-    .wan-result.warning strong { color: #8a5000; }
+    .wan-result.match { border-color: var(--green); background: var(--green-bg); }
+    .wan-result.match strong { color: var(--green); }
+    .wan-result.warning { border-color: var(--amber); background: var(--amber-bg); }
+    .wan-result.warning strong { color: var(--amber); }
 
     .checklist details {
-      margin: 0.75em 0;
+      margin: 10px 0;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel);
     }
 
     .checklist summary {
       cursor: pointer;
-      color: #0056b3;
+      color: var(--link);
       font-weight: bold;
+      padding: 2px 0;
     }
 
-    .checklist details ul {
-      padding-left: 1.5em;
+    .checklist details[open] > summary {
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
     }
 
-    .status.orange { color: #8a5000; }
+    .ip-guide {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+    }
 
-    @media (prefers-color-scheme: dark) {
-      body {
-        background-color: #121212;
-        color: #f5f5f5;
-      }
+    .ip-guide-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+      gap: 14px;
+      align-items: start;
+      border-left: 4px solid var(--blue);
+      border-radius: 6px;
+      padding: 12px;
+      background: var(--blue-bg);
+    }
 
-      .status {
-        color: #80cbc4;
-      }
+    .ip-guide-row.good { border-color: var(--green); background: var(--green-bg); }
+    .ip-guide-row.caution { border-color: var(--amber); background: var(--amber-bg); }
 
-      h1, .step-title {
-        color: #f5f5f5;
-      }
+    .ip-guide-row dt { color: var(--blue); font-weight: bold; }
+    .ip-guide-row.good dt { color: var(--green); }
+    .ip-guide-row.caution dt { color: var(--amber); }
+    .ip-guide-row dd { margin: 0; font-size: 0.95rem; }
 
-      a, .checklist summary { color: #9ecbff; }
-      .note { color: #bbb; }
-      .status.orange, .wan-result.warning strong { color: #ffd080; }
-      .wan-result.match strong { color: #8ee5a9; }
-      .wan-controls button { background: #245d9d; border-color: #9ecbff; }
-      .wan-controls input:focus-visible, .wan-controls button:focus-visible,
-      .checklist summary:focus-visible { outline-color: #9ecbff; }
+    .ip-range {
+      display: block;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.82rem;
+      font-weight: normal;
+      color: var(--text);
+      margin-top: 4px;
+      overflow-wrap: anywhere;
+    }
+
+    .travel-reminder {
+      margin: 16px 0 0;
+      padding: 16px 18px;
+      background: var(--blue-bg);
+      border-left: 4px solid var(--blue);
+      border-radius: 6px;
+      text-align: left;
+    }
+
+    .travel-reminder strong { color: var(--blue); }
+
+    @media (max-width: 600px) {
+      body { padding: 20px 12px 28px; }
+      .checklist > li { padding: 16px; }
+      .wan-checker { padding: 12px; }
+      .wan-controls button { flex: 1 0 auto; }
+      .checklist details { padding: 10px; }
+      .ip-guide-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
     }
   </style>
 
@@ -231,7 +351,6 @@
   <div class="vpn-info">
     <p>For info on setting up your own VPN, check out <a href="https://thewirednomad.com/vpn" target="_blank">this</a> page.</p>
   </div>
-  <br>
   <h2>VPN Hosting Checklist</h2>
   <ol class="checklist">
     <li><strong class="step-title">Step 1: Check if you're behind CGNAT</strong>
@@ -273,13 +392,28 @@
 
       <details>
         <summary>How do I interpret the IP addresses manually?</summary>
-        <ul>
-          <li><strong>Public IPv4 addresses match:</strong> You likely have a public IPv4 on your router. Continue to Step 2; inbound access still needs testing.</li>
-          <li><strong>100.64.0.0–100.127.255.255:</strong> Likely CGNAT when this is your ISP-facing WAN address.</li>
-          <li><strong>10.x.x.x, 172.16.x.x–172.31.x.x or 192.168.x.x:</strong> Your WAN uses a private address. Check for another router upstream; the NAT may be local or at your ISP.</li>
-          <li><strong>192.0.0.0–192.0.0.7:</strong> May indicate an IPv6 transition service such as DS-Lite or 464XLAT, rather than a public IPv4 on your router.</li>
-          <li><strong>Other mismatches:</strong> Check for an active VPN/proxy, another router or ISP-level NAT. A mismatch alone does not prove CGNAT.</li>
-        </ul>
+        <dl class="ip-guide">
+          <div class="ip-guide-row good">
+            <dt>Public IPv4 addresses match<span class="ip-range">WAN IP = public IPv4</span></dt>
+            <dd>You likely have a public IPv4 on your router. Continue to Step 2; inbound access still needs testing.</dd>
+          </div>
+          <div class="ip-guide-row caution">
+            <dt>Likely CGNAT<span class="ip-range">100.64.0.0–100.127.255.255</span></dt>
+            <dd>If this is your ISP-facing WAN address, you are likely behind CGNAT.</dd>
+          </div>
+          <div class="ip-guide-row caution">
+            <dt>Private WAN IP / upstream NAT<span class="ip-range">10.x.x.x<br>172.16.x.x–172.31.x.x<br>192.168.x.x</span></dt>
+            <dd>Check for another router upstream. The NAT may be local (double NAT) or at your ISP.</dd>
+          </div>
+          <div class="ip-guide-row">
+            <dt>Possible IPv6 transition service<span class="ip-range">192.0.0.0–192.0.0.7</span></dt>
+            <dd>May indicate DS-Lite or 464XLAT, rather than a public IPv4 on your router.</dd>
+          </div>
+          <div class="ip-guide-row">
+            <dt>Other IP mismatch<span class="ip-range">WAN IP differs from public IPv4</span></dt>
+            <dd>Check for an active VPN/proxy, another router or ISP-level NAT. A mismatch alone does not prove CGNAT.</dd>
+          </div>
+        </dl>
       </details>
 
       <p>CGNAT (Carrier-Grade NAT) allows an ISP to share a public IPv4 address among customers. It usually prevents unsolicited inbound IPv4 connections, even if you forward a port on your own router. If you're behind CGNAT, ask your ISP whether they can provide a public IPv4 address or <a href="https://thewirednomad.com/tailscale">host a Tailscale exit node</a> instead. Relayed Tailscale connections may be slower than direct connections.</p>
@@ -299,7 +433,7 @@
       </ul>
     </li>
   </ol>
-  <p><strong>Before you travel:</strong> Test your VPN connection from a different network, such as your phone's cellular hotspot (not your home Wi-Fi), to confirm that you can connect remotely.</p>
+  <p class="travel-reminder"><strong>Before you travel:</strong> Test your VPN connection from a different network, such as your phone's cellular hotspot (not your home Wi-Fi), to confirm that you can connect remotely.</p>
 
   <script>
     const REQUEST_TIMEOUT_MS = 5000;
