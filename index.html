@@ -319,6 +319,28 @@
 
     .travel-reminder strong { color: var(--blue); }
 
+    .site-footer {
+      border-top: 1px solid var(--border);
+      margin: 32px 0 0;
+      padding: 20px 0 0;
+      color: var(--muted);
+      font-size: 0.875rem;
+      text-align: center;
+    }
+
+    .site-footer p { margin: 0; }
+
+    .site-footer .footer-links {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 4px 18px;
+      margin-top: 6px;
+    }
+
+    .site-footer a { color: var(--muted); }
+    .site-footer a:hover { color: var(--link); }
+
     @media (max-width: 600px) {
       body { padding: 20px 12px 28px; }
       .checklist > li { padding: 16px; }
@@ -434,6 +456,14 @@
     </li>
   </ol>
   <p class="travel-reminder"><strong>Before you travel:</strong> Test your VPN connection from a different network, such as your phone's cellular hotspot (not your home Wi-Fi), to confirm that you can connect remotely.</p>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 <a href="https://thewirednomad.com">The Wired Nomad LLC</a></p>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="https://thewirednomad.com/vpn">VPN setup guide</a>
+      <a href="https://github.com/adamk/icanhazvpn">Source code</a>
+    </nav>
+  </footer>
 
   <script>
     const REQUEST_TIMEOUT_MS = 5000;
