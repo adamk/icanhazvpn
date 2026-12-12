@@ -377,8 +377,8 @@
   <ol class="checklist">
     <li><strong class="step-title">Step 1: Check if you're behind CGNAT</strong>
       <ul>
-        <li>Connect to the home network where you plan to host your VPN server. Disable any active VPN or proxy, including a VPN running on your router.</li>
-        <li>Find the <strong>WAN/Internet IPv4 address</strong> in your internet-facing router's admin page (not the LAN IP or an address on a VPN interface). Compare it with the public IPv4 address shown above using the checker below.</li>
+        <li>Connect your laptop to the same home Wi-Fi network where you plan to host your VPN server. Make sure no VPN is running on your laptop.</li>
+        <li>Find the <strong>WAN/Internet IPv4 address</strong> in your internet-facing router's admin page. You can usually access the admin page at <strong>192.168.1.1</strong> or <strong>192.168.0.1</strong>. For Netgear routers, try <strong>www.routerlogin.net</strong>. Enter your router's WAN IPv4 address in the checker below.</li>
       </ul>
 
       <div class="wan-checker">
@@ -409,7 +409,7 @@
           <li>Select your active Wi-Fi or Ethernet connection, then Details &gt; TCP/IP.</li>
           <li>Open the address listed next to Router in a browser, sign in and find the WAN/Internet IPv4 address.</li>
         </ul>
-        <p>For a Netgear router, you can also try <strong>www.routerlogin.net</strong> while connected to its network.</p>
+        <p>If your home router is running a VPN client or your laptop is using a proxy, temporarily disable it before comparing the IP addresses.</p>
       </details>
 
       <details>
